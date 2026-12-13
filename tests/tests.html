@@ -19,7 +19,7 @@
   </style>
 </head>
 <body>
-  <h1>Лабораторна робота №2 — модульні та інтеграційні тести</h1>
+  <h1>Лабораторна робота №2 — модульні, інтеграційні та приймальні тести</h1>
   <p><a href="../index.html">← до програми</a></p>
   <div id="report">Виконання тестів…</div>
 
@@ -36,6 +36,7 @@
   <script src="test-runner.js"></script>
   <script src="unit.test.js"></script>
   <script src="integration.test.js"></script>
+  <script src="acceptance.test.js"></script>
   <script>
     const report = TestRunner.run();
     TestRunner.renderTo(document.getElementById('report'), report);
