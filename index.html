@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ЛР2: Розв'язання СЛАР — Гаусс, Якобі, Зейдель (Варіант 11)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <h1>Лабораторна робота №2: Розв'язання СЛАР</h1>
+      <p class="subtitle">
+        Метод Гаусса з вибором головного елемента, методи Якобі та Зейделя ·
+        Варіант 11: a<sub>ij</sub> = sin(i − j), a<sub>ii</sub> = Σ|a<sub>ij</sub>| + d, x*<sub>i</sub> = 1, b = A·x*
+      </p>
+    </header>
+
+    <!-- Панель параметрів -->
+    <section class="controls-panel">
+      <div class="control-group">
+        <label>Джерело даних:</label>
+        <div class="btn-group" id="source-toggle">
+          <button class="btn active" data-source="variant">За варіантом 11</button>
+          <button class="btn" data-source="custom">Файл / введення</button>
+        </div>
+      </div>
+
+      <div class="control-group variant-only">
+        <label>Розмір системи n:</label>
+        <div class="btn-group" id="size-toggle">
+          <button class="btn active" data-n="5">5</button>
+          <button class="btn" data-n="10">10</button>
+          <button class="btn" data-n="20">20</button>
+        </div>
+      </div>
+
+      <div class="control-group variant-only">
+        <label for="d-input">Параметр d:</label>
+        <div class="inline-row">
+          <div class="btn-group" id="d-toggle">
+            <button class="btn active" data-d="1">1</button>
+            <button class="btn" data-d="0.1">0,1</button>
+          </div>
+          <input id="d-input" class="text-input narrow" type="number" step="0.1" value="1" title="Довільне значення d">
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="eps-input">Точність ε:</label>
+        <input id="eps-input" class="text-input" type="text" value="1e-10" title="Критерій зупинки: ‖x⁽ᵏ⁾ − x⁽ᵏ⁻¹⁾‖∞ < ε">
+      </div>
+
+      <div class="control-group">
+        <label for="maxiter-input">Макс. ітерацій:</label>
+        <input id="maxiter-input" class="text-input" type="number" min="20000" step="1000" value="20000">
+      </div>
+
+      <div class="control-group">
+        <label>Методи на графіках:</label>
+        <div class="btn-group" id="method-toggle">
+          <button class="btn active" data-method="gauss">Гаусс</button>
+          <button class="btn active" data-method="jacobi">Якобі</button>
+          <button class="btn active" data-method="seidel">Зейдель</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Редактор системи (для режиму «Файл / введення») -->
+    <section class="editor-panel hidden" id="editor-panel">
+      <div class="editor-header">
+        <h3>Система з файлу або ручне введення</h3>
+        <div class="editor-actions">
+          <select id="example-select" class="select-input">
+            <option value="">— Приклад —</option>
+          </select>
+          <button class="btn btn-secondary" id="btn-open-file">📂 Відкрити файл…</button>
+          <input type="file" id="file-input" accept=".txt,.csv,.json,.dat" hidden>
+          <button class="btn btn-secondary" id="btn-insert-variant">Вставити матрицю варіанту</button>
+          <button class="btn btn-secondary" id="btn-save-file">💾 Зберегти у файл</button>
+          <button class="btn btn-action" id="btn-apply">Застосувати</button>
+        </div>
+      </div>
+      <textarea id="system-text" spellcheck="false" placeholder="# Кожен рядок: a_i1 a_i2 … a_in | b_i
+3
+4 -1  1 | 4
+-1 4 -1 | 2
+1  -1 4 | 4
+x* = 1 1 1"></textarea>
+      <p class="hint">
+        Формат: рядок розширеної матриці [A | b] на кожному рядку; числа через пробіл, «;» або «,»;
+        необов'язково — перший рядок з n і рядок <code>x* = …</code> з точним розв'язком. Підтримується також JSON
+        <code>{"A": [[…]], "b": […], "xExact": […]}</code>.
+      </p>
+    </section>
+
+    <!-- Повідомлення: попередження про відсутність діагональної переваги, вироджену матрицю, помилки введення -->
+    <div id="message" class="message hidden"></div>
+
+    <main class="main-content">
+      <div class="canvas-wrapper">
+        <div class="view-bar">
+          <div class="btn-group" id="view-tabs">
+            <button class="btn active" data-view="convergence">Збіжність</button>
+            <button class="btn" data-view="solution">Розв'язок</button>
+            <button class="btn" data-view="animation">Анімація</button>
+          </div>
+          <div class="btn-group solution-only hidden" id="solution-mode">
+            <button class="btn active" data-mode="values">xᵢ</button>
+            <button class="btn" data-mode="error">|xᵢ − x*ᵢ|</button>
+          </div>
+          <button class="btn btn-secondary convergence-only" id="btn-compare-d" title="Накласти на графік збіжності розрахунок з іншим d (пунктир)">Порівняти d = 1 і d = 0,1</button>
+          <button class="btn btn-secondary" id="btn-export-png" title="Зберегти поточний графік у PNG (світла тема для звіту)">🖼 PNG</button>
+        </div>
+
+        <div class="canvas-box" id="canvas-box">
+          <canvas id="chart-canvas"></canvas>
+          <div id="tooltip" class="tooltip hidden"></div>
+        </div>
+
+        <div class="anim-bar">
+          <div class="btn-group">
+            <button class="btn btn-action" id="btn-anim-gauss">▶ Гаусс</button>
+            <button class="btn btn-action" id="btn-anim-jacobi">▶ Якобі</button>
+            <button class="btn btn-action" id="btn-anim-seidel">▶ Зейдель</button>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-secondary" id="btn-step-back" title="Крок назад">⏮</button>
+            <button class="btn btn-secondary" id="btn-play-pause" title="Пауза / продовжити">⏯</button>
+            <button class="btn btn-secondary" id="btn-step" title="Крок уперед">⏭</button>
+            <button class="btn btn-secondary" id="btn-anim-reset" title="Скинути анімацію">⟲</button>
+          </div>
+          <label class="speed-label">
+            Швидкість: <input type="range" id="anim-speed" min="1" max="30" value="4"> <span id="anim-speed-value">4</span> кадр/с
+          </label>
+          <span id="anim-progress" class="anim-progress"></span>
+        </div>
+      </div>
+
+      <aside class="metrics-panel">
+        <div class="metric-card">
+          <h3>Система</h3>
+          <p id="system-label" class="system-label">—</p>
+          <div id="dominance-info" class="dominance"></div>
+        </div>
+
+        <div class="metric-card">
+          <h3>Результати</h3>
+          <table class="mini-table" id="results-table">
+            <thead>
+              <tr><th>Метод</th><th>Ітер.</th><th>‖Ax−b‖₂</th><th>‖x−x*‖₂</th><th>t, мкс</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="hint small">Час — середнє за багатьма запусками (без запису історії).</p>
+        </div>
+
+        <div class="metric-card">
+          <h3>Легенда</h3>
+          <ul class="legend-list">
+            <li><span class="legend-color color-exact"></span> Точний розв'язок x*</li>
+            <li><span class="legend-color color-gauss"></span> Гаусс (●)</li>
+            <li><span class="legend-color color-jacobi"></span> Якобі (■)</li>
+            <li><span class="legend-color color-seidel"></span> Зейдель (▲)</li>
+          </ul>
+        </div>
+
+        <div class="metric-card">
+          <h3>Стан анімації</h3>
+          <p id="anim-status" class="status-text">Оберіть метод і натисніть ▶</p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Порівняльна таблиця для n = 5, 10, 20 та d = 1; 0,1 -->
+    <section class="comparison-panel">
+      <div class="comparison-header">
+        <h2>Порівняльна таблиця (варіант 11)</h2>
+        <div class="editor-actions">
+          <button class="btn btn-secondary" id="btn-recalc">Перерахувати</button>
+          <button class="btn btn-secondary" id="btn-export-csv">⬇ CSV</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="comparison-table" id="comparison-table">
+          <thead>
+            <tr>
+              <th>d</th><th>n</th><th>q = max Σ|aᵢⱼ|/|aᵢᵢ|</th><th>Метод</th><th>Ітерацій</th>
+              <th>‖Ax − b‖₂</th><th>‖x − x*‖₂</th><th>Час, мкс</th><th>Статус</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">
+        Ітераційні методи стартують з x⁽⁰⁾ = 0 і зупиняються, коли ‖x⁽ᵏ⁾ − x⁽ᵏ⁻¹⁾‖∞ &lt; ε.
+        Рядки поточної системи підсвічені.
+      </p>
+    </section>
+
+    <footer class="app-footer">
+      <a href="tests/tests.html">Модульні тести (tests/tests.html)</a>
+    </footer>
+  </div>
+
+  <!-- Порядок підключення важливий: спершу математика, потім візуалізація та інтерфейс -->
+  <script src="js/linalg.js"></script>
+  <script src="js/system.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/gauss.js"></script>
+  <script src="js/iterative.js"></script>
+  <script src="js/benchmark.js"></script>
+  <script src="js/fileio.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/matrix-view.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/animation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
