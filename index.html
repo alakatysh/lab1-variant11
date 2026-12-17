@@ -10,10 +10,6 @@
   <div class="app-container">
     <header class="app-header">
       <h1>Лабораторна робота №2: Розв'язання СЛАР</h1>
-      <p class="subtitle">
-        Метод Гаусса з вибором головного елемента, методи Якобі та Зейделя ·
-        Варіант 11: a<sub>ij</sub> = sin(i − j), a<sub>ii</sub> = Σ|a<sub>ij</sub>| + d, x*<sub>i</sub> = 1, b = A·x*
-      </p>
     </header>
 
     <!-- Панель параметрів -->
@@ -74,10 +70,22 @@
           <select id="example-select" class="select-input">
             <option value="">— Приклад —</option>
           </select>
-          <button class="btn btn-secondary" id="btn-open-file">📂 Відкрити файл…</button>
+          <button class="btn btn-secondary btn-icon" id="btn-open-file">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            Відкрити файл…
+          </button>
           <input type="file" id="file-input" accept=".txt,.csv,.json,.dat" hidden>
           <button class="btn btn-secondary" id="btn-insert-variant">Вставити матрицю варіанту</button>
-          <button class="btn btn-secondary" id="btn-save-file">💾 Зберегти у файл</button>
+          <button class="btn btn-secondary btn-icon" id="btn-save-file">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <path d="M17 21v-8H7v8"/>
+              <path d="M7 3v5h8"/>
+            </svg>
+            Зберегти у файл
+          </button>
           <button class="btn btn-action" id="btn-apply">Застосувати</button>
         </div>
       </div>
@@ -110,7 +118,14 @@ x* = 1 1 1"></textarea>
             <button class="btn" data-mode="error">|xᵢ − x*ᵢ|</button>
           </div>
           <button class="btn btn-secondary convergence-only" id="btn-compare-d" title="Накласти на графік збіжності розрахунок з іншим d (пунктир)">Порівняти d = 1 і d = 0,1</button>
-          <button class="btn btn-secondary" id="btn-export-png" title="Зберегти поточний графік у PNG (світла тема для звіту)">🖼 PNG</button>
+          <button class="btn btn-secondary btn-icon" id="btn-export-png" title="Зберегти поточний графік у PNG (світла тема для звіту)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="9" cy="9" r="2"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+            PNG
+          </button>
         </div>
 
         <div class="canvas-box" id="canvas-box">
